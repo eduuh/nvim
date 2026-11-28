@@ -98,13 +98,33 @@ local function build_magenta()
     return
   end
 
+  local dist = vim.fs.joinpath(root, "dist", "magenta.mjs")
+  local timeout = 10 * 60 * 1000
+
   log("  … running npm run build (this takes a minute)")
-  local res = vim.system({ "npm", "run", "build" }, { cwd = root, text = true }):wait(10 * 60 * 1000)
-  if res.code ~= 0 or not vim.uv.fs_stat(vim.fs.joinpath(root, "dist", "magenta.mjs")) then
-    fail("magenta.nvim build failed:\n%s", (res.stderr or ""):sub(-800))
+  local res = vim.system({ "npm", "run", "build" }, { cwd = root, text = true }):wait(timeout)
+  if res.code == 0 and vim.uv.fs_stat(dist) then
+    log("  ✓ dist/magenta.mjs built")
     return
   end
-  log("  ✓ dist/magenta.mjs built")
+
+  -- `npm run build` starts with `npm ci`, which refuses whenever upstream commits a
+  -- package-lock.json that is out of sync with package.json (EUSAGE). Fall back to a
+  -- lockfile-free install (dev deps included: the bundler needs esbuild) and run the
+  -- bundler directly, leaving the plugin checkout clean so lazy can still update it.
+  log("  ! npm run build failed — retrying with a lockfile-free install")
+  vim.fn.delete(dist)
+  local install = vim.system({ "npm", "install", "--no-package-lock", "--no-audit", "--no-fund" },
+    { cwd = root, text = true }):wait(timeout)
+  local env = { PATH = vim.fs.joinpath(root, "node_modules", ".bin") .. ":" .. vim.env.PATH }
+  local bundle = install.code == 0
+      and vim.system({ "node", "scripts/build.mjs" }, { cwd = root, text = true, env = env }):wait(timeout)
+    or install
+  if bundle.code ~= 0 or not vim.uv.fs_stat(dist) then
+    fail("magenta.nvim build failed:\n%s\n%s", (res.stderr or ""):sub(-400), (bundle.stderr or ""):sub(-400))
+    return
+  end
+  log("  ✓ dist/magenta.mjs built (lockfile-free fallback)")
 end
 
 -- ─── tree-sitter parsers ─────────────────────────────────────────────────────
