@@ -1,7 +1,7 @@
 return {
 	{
 		"mrcjkb/rustaceanvim",
-		version = "^5",
+		version = "^9",
 		ft = "rust",
 		dependencies = {
 			"mason-org/mason-registry",
