@@ -181,6 +181,8 @@ return {
 
 	{
 		"rcarriga/nvim-dap-ui",
+		-- Loads with nvim-dap (its dependency); its config requires dap.
+		lazy = true,
 		dependencies = { "nvim-neotest/nvim-nio" },
 		config = function(_, _)
 			local dap_keymap_bufnr
