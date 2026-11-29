@@ -300,6 +300,14 @@ backed by Mason's `js-debug-adapter`. Browser discovery checks Linux commands,
 common WSL paths, with `CHROME_PATH`, `CHROMIUM_PATH`, or `EDGE_PATH`
 available as explicit overrides.
 
+C and C++ get a codelldb "Launch executable" configuration that prompts for
+the binary; `:CMakeDebug` builds and debugs the selected CMake target. Rust
+debugging goes through rustaceanvim (`:RustLsp debuggables`, or the
+`⚙︎ Debug` code lens). In the codelldb debug console, input is an lldb
+command (`bt`, `frame variable`); prefix an expression with `?` to evaluate
+it, e.g. `?a * 10`. Watches (`<leader>dw`) and `<leader>de` evaluate
+expressions directly.
+
 `<leader>rd` runs plain `.js`, `.mjs`, and `.cjs` files with Node (or Yarn's
 project-aware Node runtime). Direct `.ts`, `.tsx`, and `.jsx` debugging
 requires `tsx` to be installed in the project; npm, pnpm, and Yarn PnP
