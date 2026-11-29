@@ -242,7 +242,8 @@ ensure_rust() {
   [ -s "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
   if have cargo && have rustc; then
     ok "rustc $(rustc --version | awk '{print $2}')"
-    have rust-analyzer || note "rust-analyzer comes from rustup: rustup component add rust-analyzer"
+    # The rustup proxy is on PATH even without the component, so run it rather than `have` it.
+    rust-analyzer --version >/dev/null 2>&1 || note "rust-analyzer comes from rustup: rustup component add rust-analyzer"
     return 0
   fi
   if [ "$CHECK_ONLY" -eq 1 ]; then bad "cargo/rustc missing — would install via rustup"; return 0; fi

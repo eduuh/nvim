@@ -13,6 +13,21 @@ M.register_codelldb_dap = function()
 			args = { "--port", "${port}" },
 		},
 	}
+
+	-- Fallback for C/C++ projects without .vscode/launch.json (rustaceanvim owns Rust).
+	dap.configurations.cpp = {
+		{
+			name = "Launch executable",
+			type = "codelldb",
+			request = "launch",
+			program = function()
+				return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file")
+			end,
+			cwd = "${workspaceFolder}",
+			stopOnEntry = false,
+		},
+	}
+	dap.configurations.c = dap.configurations.cpp
 end
 
 return M
