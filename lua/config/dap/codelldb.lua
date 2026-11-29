@@ -23,8 +23,19 @@ M.register_codelldb_dap = function()
 			program = function()
 				return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file")
 			end,
+			args = function()
+				return require("dap.utils").splitstr(vim.fn.input("Arguments: "))
+			end,
 			cwd = "${workspaceFolder}",
 			stopOnEntry = false,
+		},
+		{
+			name = "Attach to process",
+			type = "codelldb",
+			request = "attach",
+			pid = function()
+				return require("dap.utils").pick_process()
+			end,
 		},
 	}
 	dap.configurations.c = dap.configurations.cpp

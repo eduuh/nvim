@@ -301,7 +301,10 @@ common WSL paths, with `CHROME_PATH`, `CHROMIUM_PATH`, or `EDGE_PATH`
 available as explicit overrides.
 
 C and C++ get a codelldb "Launch executable" configuration that prompts for
-the binary; `:CMakeDebug` builds and debugs the selected CMake target. Rust
+the binary and its arguments, and an "Attach to process" configuration with a
+process picker; `:CMakeDebug` builds and debugs the selected CMake target.
+Attaching to a process nvim did not start needs
+`sudo sysctl -w kernel.yama.ptrace_scope=0` on kernels that default it to 1. Rust
 debugging goes through rustaceanvim (`:RustLsp debuggables`, or the
 `⚙︎ Debug` code lens). In the codelldb debug console, input is an lldb
 command (`bt`, `frame variable`); prefix an expression with `?` to evaluate

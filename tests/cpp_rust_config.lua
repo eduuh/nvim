@@ -23,6 +23,11 @@ for _, ft in ipairs({ "c", "cpp" }) do
 	assert(configs and #configs > 0, ft .. " needs a default DAP configuration")
 	assert(configs[1].type == "codelldb", ft .. " configuration must use the codelldb adapter")
 	assert(configs[1].request == "launch")
+	assert(type(configs[1].args) == "function", ft .. " launch must prompt for arguments")
+	local attach = vim.iter(configs):find(function(c)
+		return c.request == "attach"
+	end)
+	assert(attach and attach.type == "codelldb" and attach.pid, ft .. " needs an attach-to-process configuration")
 end
 
 -- cmake-tools debugs through an adapter that actually exists.
