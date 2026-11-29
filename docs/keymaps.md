@@ -286,6 +286,10 @@ breakpoints use `✘`, and the currently stopped line is marked with `▶` and a
 highlighted background. While stopped, nvim-dap-virtual-text shows variable
 values inline next to the code.
 
+Breakpoints, conditions and logpoints persist per working directory under
+`stdpath("state")/dap-breakpoints/`. They are saved when set with `;b`/`;B`/`;L`,
+on write and on exit, and restored when the file is opened again.
+
 ### During an active session (dap-ui attached)
 | Key | Action |
 |-----|--------|

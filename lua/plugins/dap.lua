@@ -6,11 +6,15 @@ return {
 			"jbyuki/one-small-step-for-vimkind",
 			{ "theHamsta/nvim-dap-virtual-text", opts = {} },
 		},
+		init = function()
+			require("config.dap.persist").setup()
+		end,
 		keys = {
 			{
 				";b",
 				function()
 					require("dap").toggle_breakpoint()
+					require("config.dap.persist").save()
 				end,
 				desc = "Toggle breakpoint",
 			},
@@ -18,6 +22,7 @@ return {
 				";B",
 				function()
 					require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: "))
+					require("config.dap.persist").save()
 				end,
 				desc = "Conditional breakpoint",
 			},
@@ -25,6 +30,7 @@ return {
 				";L",
 				function()
 					require("dap").set_breakpoint(nil, nil, vim.fn.input("Log message: "))
+					require("config.dap.persist").save()
 				end,
 				desc = "Logpoint",
 			},
