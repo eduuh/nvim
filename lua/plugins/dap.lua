@@ -4,6 +4,7 @@ return {
 		dependencies = {
 			"rcarriga/nvim-dap-ui",
 			"jbyuki/one-small-step-for-vimkind",
+			{ "theHamsta/nvim-dap-virtual-text", opts = {} },
 		},
 		keys = {
 			{
