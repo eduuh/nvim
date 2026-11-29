@@ -1,5 +1,10 @@
 vim.g.mapleader = " "
 
+-- Raise the V8 heap cap for node children (magenta.nvim hit the 4 GB default and aborted).
+if not (vim.env.NODE_OPTIONS or ""):find("max%-old%-space%-size") then
+	vim.env.NODE_OPTIONS = vim.trim((vim.env.NODE_OPTIONS or "") .. " --max-old-space-size=8192")
+end
+
 vim.scriptencoding = "utf-8"
 vim.opt.encoding = "utf-8"
 vim.opt.fileencoding = "utf-8"
