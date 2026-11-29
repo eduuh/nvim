@@ -4,7 +4,7 @@ return {
 		dependencies = {
 			"rcarriga/nvim-dap-ui",
 			"jbyuki/one-small-step-for-vimkind",
-			{ "theHamsta/nvim-dap-virtual-text", opts = {} },
+			{ "theHamsta/nvim-dap-virtual-text", opts = { virt_text_pos = "eol" } },
 		},
 		init = function()
 			require("config.dap.persist").setup()

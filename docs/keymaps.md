@@ -284,7 +284,7 @@ Use `grx` to run a codelens at the cursor.
 Breakpoint signs use `●`, conditional breakpoints use `◆`, rejected
 breakpoints use `✘`, and the currently stopped line is marked with `▶` and a
 highlighted background. While stopped, nvim-dap-virtual-text shows variable
-values inline next to the code.
+values at the end of each line.
 
 Breakpoints, conditions and logpoints persist per working directory under
 `stdpath("state")/dap-breakpoints/`. They are saved when set with `;b`/`;B`/`;L`,
