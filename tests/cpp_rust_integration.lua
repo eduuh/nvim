@@ -192,6 +192,8 @@ for _, case in ipairs(cases) do
 			text = true,
 			env = {
 				XDG_CONFIG_HOME = root .. "/config",
+				-- Persisted breakpoints must not land in the real state dir.
+				XDG_STATE_HOME = root .. "/state",
 				CPP_RUST_CHILD = "1",
 				CPP_RUST_RESULT = result_file,
 				CPP_RUST_FILE = fx.file,
