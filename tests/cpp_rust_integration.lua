@@ -53,9 +53,12 @@ if vim.env.CPP_RUST_CHILD then
 			vim.cmd("RustLsp debug")
 		else
 			vim.fn.input = function()
-				return vim.env.CPP_RUST_PROGRAM
+				return ""
 			end
-			dap.run(dap.configurations.cpp[1])
+			-- Build and launch compiles main.cpp itself, so this also covers the build step.
+			dap.run(vim.iter(dap.configurations.cpp):find(function(c)
+				return c.name == "Build and launch"
+			end))
 		end
 		if not vim.wait(60000, function()
 			return stopped ~= nil
@@ -144,11 +147,10 @@ local cases = {
 		server = "clangd",
 		setup = function(dir)
 			vim.fn.writefile(source.cpp, dir .. "/main.cpp")
-			sh({ "g++", "-g", "-O0", "main.cpp", "-o", "main" }, dir)
 			vim.fn.writefile({
 				vim.json.encode({ { directory = dir, command = "g++ -g main.cpp", file = "main.cpp" } }),
 			}, dir .. "/compile_commands.json")
-			return { file = dir .. "/main.cpp", program = dir .. "/main", call = { 7, 11 }, bp = 3, main = 6 }
+			return { file = dir .. "/main.cpp", call = { 7, 11 }, bp = 3, main = 6 }
 		end,
 		locals = { a = "2", b = "3" },
 	},
@@ -198,7 +200,6 @@ for _, case in ipairs(cases) do
 				CPP_RUST_RESULT = result_file,
 				CPP_RUST_FILE = fx.file,
 				CPP_RUST_SERVER = case.server,
-				CPP_RUST_PROGRAM = fx.program,
 				CPP_RUST_CALL_LINE = tostring(fx.call[1]),
 				CPP_RUST_CALL_COL = tostring(fx.call[2]),
 				CPP_RUST_BP_LINE = tostring(fx.bp),

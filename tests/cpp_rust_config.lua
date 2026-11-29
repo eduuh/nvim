@@ -28,6 +28,10 @@ for _, ft in ipairs({ "c", "cpp" }) do
 		return c.request == "attach"
 	end)
 	assert(attach and attach.type == "codelldb" and attach.pid, ft .. " needs an attach-to-process configuration")
+	local build = vim.iter(configs):find(function(c)
+		return c.name == "Build and launch"
+	end)
+	assert(build and build.type == "codelldb" and type(build.program) == "function", ft .. " needs a build-then-launch configuration")
 end
 
 -- cmake-tools debugs through an adapter that actually exists.

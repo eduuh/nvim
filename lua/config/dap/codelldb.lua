@@ -32,6 +32,38 @@ function M.warn_if_attach_blocked()
 	)
 end
 
+--- Build before launching: `make` when the cwd has a Makefile, else compile the current file
+--- with debug info. Returns a thread, so nvim-dap waits for the build without blocking the UI.
+--- On failure the compiler output goes to the quickfix list and the run is aborted.
+function M.build_and_get_program()
+	local file = vim.api.nvim_buf_get_name(0)
+	local cwd = vim.fn.getcwd()
+	local use_make = vim.uv.fs_stat(vim.fs.joinpath(cwd, "Makefile")) ~= nil
+	local out = vim.fn.fnamemodify(file, ":r")
+	local compiler = vim.bo.filetype == "c" and "cc" or "c++"
+	local cmd = use_make and { "make" } or { compiler, "-g", "-O0", file, "-o", out }
+	return coroutine.create(function(dap_co)
+		vim.notify("Building: " .. table.concat(cmd, " "))
+		vim.system(cmd, { cwd = cwd, text = true }, function(res)
+			vim.schedule(function()
+				if res.code ~= 0 then
+					vim.fn.setqflist({}, " ", {
+						title = table.concat(cmd, " "),
+						lines = vim.split(res.stdout .. res.stderr, "\n", { trimempty = true }),
+					})
+					vim.cmd("copen")
+					vim.notify("Build failed; see the quickfix list", vim.log.levels.ERROR)
+					coroutine.resume(dap_co, require("dap").ABORT)
+				elseif use_make then
+					coroutine.resume(dap_co, vim.fn.input("Path to executable: ", cwd .. "/", "file"))
+				else
+					coroutine.resume(dap_co, out)
+				end
+			end)
+		end)
+	end)
+end
+
 M.register_codelldb_dap = function()
 	local dap = require("dap")
 
@@ -54,6 +86,17 @@ M.register_codelldb_dap = function()
 			program = function()
 				return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file")
 			end,
+			args = function()
+				return require("dap.utils").splitstr(vim.fn.input("Arguments: "))
+			end,
+			cwd = "${workspaceFolder}",
+			stopOnEntry = false,
+		},
+		{
+			name = "Build and launch",
+			type = "codelldb",
+			request = "launch",
+			program = M.build_and_get_program,
 			args = function()
 				return require("dap.utils").splitstr(vim.fn.input("Arguments: "))
 			end,

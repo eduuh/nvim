@@ -306,8 +306,11 @@ common WSL paths, with `CHROME_PATH`, `CHROMIUM_PATH`, or `EDGE_PATH`
 available as explicit overrides.
 
 C and C++ get a codelldb "Launch executable" configuration that prompts for
-the binary and its arguments, and an "Attach to process" configuration with a
-process picker; `:CMakeDebug` builds and debugs the selected CMake target.
+the binary and its arguments; "Build and launch", which runs `make` when the
+working directory has a Makefile and otherwise compiles the current file with
+`-g -O0` (build errors land in the quickfix list and cancel the run); and an
+"Attach to process" configuration with a process picker. `:CMakeDebug` builds
+and debugs the selected CMake target.
 Attaching to a process nvim did not start needs ptrace rights when
 `kernel.yama.ptrace_scope` is 1: grant them to codelldb's `lldb-server` only
 with `sudo setcap cap_sys_ptrace+ep <mason>/packages/codelldb/extension/lldb/bin/lldb-server`.
