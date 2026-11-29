@@ -67,7 +67,7 @@ return {
 			},
 			cmake_dap_configuration = {
 				name = "cpp",
-				type = "cpp",
+				type = "codelldb",
 				request = "launch",
 				stopOnEntry = false,
 				runInTerminal = true,
