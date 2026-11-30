@@ -283,7 +283,12 @@ Use `grx` to run a codelens at the cursor.
 
 Breakpoint signs use `●`, conditional breakpoints use `◆`, rejected
 breakpoints use `✘`, and the currently stopped line is marked with `▶` and a
-highlighted background.
+highlighted background. While stopped, nvim-dap-virtual-text shows variable
+values at the end of each line.
+
+Breakpoints, conditions and logpoints persist per working directory under
+`stdpath("state")/dap-breakpoints/`. They are saved when set with `;b`/`;B`/`;L`,
+on write and on exit, and restored when the file is opened again.
 
 ### During an active session (dap-ui attached)
 | Key | Action |
@@ -301,7 +306,16 @@ common WSL paths, with `CHROME_PATH`, `CHROMIUM_PATH`, or `EDGE_PATH`
 available as explicit overrides.
 
 C and C++ get a codelldb "Launch executable" configuration that prompts for
-the binary; `:CMakeDebug` builds and debugs the selected CMake target. Rust
+the binary and its arguments; "Build and launch", which runs `make` when the
+working directory has a Makefile and otherwise compiles the current file with
+`-g -O0` (build errors land in the quickfix list and cancel the run); and an
+"Attach to process" configuration with a process picker. `:CMakeDebug` builds
+and debugs the selected CMake target.
+Attaching to a process nvim did not start needs ptrace rights when
+`kernel.yama.ptrace_scope` is 1: grant them to codelldb's `lldb-server` only
+with `sudo setcap cap_sys_ptrace+ep <mason>/packages/codelldb/extension/lldb/bin/lldb-server`.
+A codelldb update drops the capability; "Attach to process" warns when it is
+missing and prints the command. Rust
 debugging goes through rustaceanvim (`:RustLsp debuggables`, or the
 `⚙︎ Debug` code lens). In the codelldb debug console, input is an lldb
 command (`bt`, `frame variable`); prefix an expression with `?` to evaluate
