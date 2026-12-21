@@ -1,7 +1,7 @@
 return {
 	{
 		"mrcjkb/rustaceanvim",
-		version = "^5",
+		version = "^9",
 		ft = "rust",
 		dependencies = {
 			"mason-org/mason-registry",
@@ -36,10 +36,14 @@ return {
 					},
 				},
 				server = {
-					["rust-analyzer"] = {
-						checkOnSave = true,
-						check = {
-							command = "clippy",
+					-- rust-analyzer settings live under `default_settings`; a bare
+					-- `["rust-analyzer"]` key here is not read and was silently ignored.
+					default_settings = {
+						["rust-analyzer"] = {
+							checkOnSave = true,
+							check = {
+								command = "clippy",
+							},
 						},
 					},
 				},
